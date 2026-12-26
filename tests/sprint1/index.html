@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TechFlow tests, Sprint 1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a1c);--ink:light-dark(#14262a,#e9f1f0);--line:light-dark(#5b7478,#8aa5a8);--link:light-dark(#0b5d64,#7fd6d6);--bad:light-dark(#a5281b,#ffb0a3);--good:light-dark(#17603a,#9be0b4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Verdana,Arial,sans-serif}
+header{background:#0b4f55;color:#fff;padding:32px max(5vw,16px)}main{padding:28px max(5vw,16px)}header>*,main>*{max-width:860px;margin-inline:auto}
+h1{margin-top:0;line-height:1.15}h2{margin:36px auto 8px}h3{margin:0 0 4px;font-size:18px}p{margin-top:0}a{color:var(--link)}
+code,pre{font-family:Consolas,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}pre{white-space:pre-wrap;border:1px solid var(--line);padding:12px;margin:8px 0 0}
+button{font:bold 16px Verdana,Arial,sans-serif;min-height:44px;padding:10px 18px;border:2px solid #0b4f55;border-radius:6px;background:#0b4f55;color:#fff;cursor:pointer;margin:0 10px 10px 0}
+button.plain{background:var(--bg);color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+ol{list-style:none;padding:0}li.t{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 18px;border-top:1px solid var(--line);padding:14px 0}
+.r{font-weight:bold}.pass{color:var(--good)}.not{color:var(--bad)}li p{margin:0 0 4px}summary{cursor:pointer;padding:8px 0}
+@media(max-width:560px){li.t{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>TechFlow tests, Sprint 1</h1><p style="margin-bottom:0">This page sends sample expenses to your process_expense.php and checks what comes back. It never changes your files, and you can run it as often as you like.</p></header>
+<main>
+<p><button type="button" id="run">Run the tests</button><button type="button" id="copy" class="plain" hidden>Copy results for my closing comment</button></p>
+<p id="sum" role="status"><strong>Ready.</strong> Save your files, then run the tests.</p>
+<div id="out"></div>
+<h2>How to read the results</h2>
+<p><strong class="pass">✓ Pass</strong> means that your page did what the test expected. <strong class="not">✕ Not yet</strong> means that it did not, and the note says what to look at. <strong>? Cannot tell</strong> means that something else has to work first, so fix the earlier tests and run them again.</p>
+<p>The tests send values to your page in the same way that a browser does, and then read what comes back. They cannot tell whether your code is clear, whether your messages are helpful, or whether you understand why it works. They can also be wrong about a page that works in an unusual way. If you think that has happened, try the same values by hand and say so in your notes.</p>
+</main>
+<script>
+const CONFIG = {
+  "root": "../../",
+  "process": "process_expense.php",
+  "form": "expense_form.php",
+  "address": "http://localhost/techflow/tests/sprint1/index.html",
+  "copy": true,
+  "mark": "expense_title",
+  "fields": [
+    "employee_name",
+    "department",
+    "expense_title",
+    "expense_category",
+    "expense_date",
+    "amount",
+    "currency",
+    "business_purpose"
+  ],
+  "good": {
+    "employee_name": "Morgan Test",
+    "department": "Finance",
+    "expense_title": "Taxi to client QZ7",
+    "expense_category": "Travel",
+    "expense_date": new Date(Date.now() - 7 * 86400000).toLocaleDateString('en-CA'),
+    "amount": "125.5",
+    "currency": "USD",
+    "business_purpose": "Travel to a client planning meeting"
+  },
+  "shown": [
+    "Taxi to client QZ7",
+    "Morgan Test",
+    "125.50",
+    "USD"
+  ],
+  "groups": [
+    {
+      "name": "Form page",
+      "about": "This one can pass at the end of week 1.",
+      "tests": [
+        {
+          "kind": "form",
+          "name": "Form fields",
+          "does": "Opens expense_form.php and looks for the eight fields and their labels."
+        }
+      ]
+    },
+    {
+      "name": "Required tests",
+      "about": "These are TC-01 to TC-05 from the assignment.",
+      "tests": [
+        {
+          "kind": "accept",
+          "name": "TC-01 Valid expense",
+          "does": "Sends a complete expense with an amount of 125.5."
+        },
+        {
+          "kind": "reject",
+          "name": "TC-02 Blank name and category",
+          "does": "Leaves two required fields blank.",
+          "send": [
+            {
+              "employee_name": "",
+              "expense_category": ""
+            }
+          ],
+          "words": [
+            "name",
+            "category"
+          ],
+          "hint": "Check both values, and add a message for each one."
+        },
+        {
+          "kind": "reject",
+          "name": "TC-03 Bad amounts",
+          "does": "Sends -25, and then abc.",
+          "send": [
+            {
+              "amount": "-25"
+            },
+            {
+              "amount": "abc"
+            }
+          ],
+          "words": [
+            "amount"
+          ],
+          "hint": "Use FILTER_VALIDATE_FLOAT, and then check for false, null, and numbers that are not above zero."
+        },
+        {
+          "kind": "reject",
+          "name": "TC-04 Department not on the list",
+          "does": "Sends a department that your form does not offer.",
+          "send": [
+            {
+              "department": "Not A Department"
+            }
+          ],
+          "words": [
+            "department"
+          ],
+          "hint": "Compare the value with a list in PHP."
+        },
+        {
+          "kind": "escape",
+          "name": "TC-05 Script tag as the title",
+          "does": "Sends a script tag, which should appear as plain text."
+        }
+      ]
+    },
+    {
+      "name": "The other rules",
+      "about": "These check one rule at a time, so you can use them as you build each field.",
+      "tests": [
+        {
+          "kind": "reject",
+          "name": "Blank title",
+          "does": "Leaves the title blank.",
+          "send": [
+            {
+              "expense_title": ""
+            }
+          ],
+          "words": [
+            "title"
+          ],
+          "hint": "Check for a blank title."
+        },
+        {
+          "kind": "reject",
+          "name": "Category not on the list",
+          "does": "Sends an unknown category.",
+          "send": [
+            {
+              "expense_category": "Yacht"
+            }
+          ],
+          "words": [
+            "category"
+          ],
+          "hint": "Compare the value with a list in PHP."
+        },
+        {
+          "kind": "reject",
+          "name": "A real date",
+          "does": "Leaves the date blank, and then sends February 31.",
+          "send": [
+            {
+              "expense_date": ""
+            },
+            {
+              "expense_date": "2026-02-31"
+            }
+          ],
+          "words": [
+            "date"
+          ],
+          "hint": "Lesson 4 shows how to compare the date PHP understood with the text that was typed."
+        },
+        {
+          "kind": "reject",
+          "name": "Amount limits",
+          "does": "Sends 0, and then 5000.01.",
+          "send": [
+            {
+              "amount": "0"
+            },
+            {
+              "amount": "5000.01"
+            }
+          ],
+          "words": [
+            "amount"
+          ],
+          "hint": "The amount must be above 0 and no more than 5,000."
+        },
+        {
+          "kind": "reject",
+          "name": "Currency not on the list",
+          "does": "Sends XYZ.",
+          "send": [
+            {
+              "currency": "XYZ"
+            }
+          ],
+          "words": [
+            "currency"
+          ],
+          "hint": "Compare the value with a list in PHP."
+        },
+        {
+          "kind": "reject",
+          "name": "Short purpose",
+          "does": "Sends a purpose with only four characters.",
+          "send": [
+            {
+              "business_purpose": "Taxi"
+            }
+          ],
+          "words": [
+            "purpose"
+          ],
+          "hint": "The purpose needs at least 10 characters."
+        }
+      ]
+    }
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const page = name => new URL(CONFIG.root + name, location.href);
+let results = [];
+
+// Asks for a page and describes what came back.
+async function ask(name, values) {
+    const options = values ? {method: 'POST', body: new URLSearchParams(values)} : {};
+    let response, html;
+    try {
+        response = await fetch(page(name), {...options, cache: 'no-store'});
+        html = await response.text();
+    } catch (e) {
+        return {problem: 'The page could not be reached. Check that Apache is running.', text: '', html: ''};
+    }
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    // Values typed back into a form are not a confirmation, so forms are left out.
+    const visible = doc.body.cloneNode(true);
+    visible.querySelectorAll('form, script, style').forEach(x => x.remove());
+    visible.querySelectorAll('h1, h2, h3, h4, p, li, td, th, dt, dd, div, br').forEach(x => x.after(' '));
+    const text = visible.textContent.replace(/\s+/g, ' ').trim();
+    let problem = '';
+    const error = /(Parse error|Fatal error|Warning|Notice|Deprecated): (.*?) in .*? on line (\d+)/.exec(doc.body.textContent.replace(/\s+/g, ' '));
+    if (response.status === 404) problem = `${name} was not found. Check the file name and the folder.`;
+    else if (error) problem = `PHP reports: ${error[1]}: ${error[2]} (line ${error[3]})`;
+    else if (!response.ok) problem = `The page stopped with error ${response.status}. Open it in your browser, and look for a missing semicolon or bracket.`;
+    else if (html.includes('<' + '?php')) problem = 'The browser received PHP code. Open this test page through http://localhost.';
+    return {problem, text, html, doc};
+}
+
+const submit = change => ask(CONFIG.process, {...CONFIG.good, ...change});
+
+async function runTest(test, accepted, blocked) {
+    if (blocked && (test.kind === 'reject' || test.kind === 'escape')) return ['maybe', `The same problem stops this test. Fix "${CONFIG.groups.flatMap(g => g.tests).find(t => t.kind === 'accept').name}" first.`, blocked];
+    if (test.kind === 'form') {
+        const got = await ask(CONFIG.form);
+        if (got.problem) return ['not', got.problem, got];
+        const wrong = [];
+        for (const name of CONFIG.fields) {
+            const field = got.doc.querySelector(`input[name="${name}"], select[name="${name}"], textarea[name="${name}"]`);
+            if (!field) wrong.push(`${name} is missing, or its name is spelled differently`);
+            else if (!field.id || !got.doc.querySelector(`label[for="${CSS.escape(field.id)}"]`)) wrong.push(`${name} has no label connected with for and id`);
+        }
+        const form = got.doc.querySelector('form');
+        if (form && (form.getAttribute('method') || '').toLowerCase() !== 'post') wrong.push('the form does not use method="post"');
+        if (form && !(form.getAttribute('action') || '').includes(CONFIG.process)) wrong.push(`the form action is not ${CONFIG.process}`);
+        return wrong.length ? ['not', wrong.join('; ') + '.', got] : ['pass', '', got];
+    }
+    if (test.kind === 'accept') {
+        const got = await submit({});
+        if (got.problem) return ['not', got.problem, got];
+        const missing = CONFIG.shown.filter(x => !got.text.includes(x));
+        return missing.length ? ['not', 'The confirmation does not show: ' + missing.join(', ') + '.', got] : ['pass', '', got];
+    }
+    if (test.kind === 'escape') {
+        const code = '<script>alert(1)<\/script>';
+        const got = await submit({[CONFIG.mark]: code});
+        if (got.problem) return ['not', got.problem, got];
+        if (got.html.toLowerCase().includes(code)) return ['not', 'The script tag reached the browser as code. Pass the value through e() when you display it.', got];
+        if (got.text.includes(code)) return ['pass', '', got];
+        return ['maybe', 'The value is not displayed, so this could not be checked.', got];
+    }
+    // Everything else should be rejected.
+    let got;
+    for (const change of test.send) {
+        const sent = Object.entries(change).map(([k, v]) => `${k} = ${v === '' ? '(blank)' : v}`).join(', ');
+        got = await submit(change);
+        if (got.problem) return ['not', got.problem, got];
+        if (!accepted) return ['maybe', 'A good request has to be confirmed first. Fix the first test.', got];
+        if (got.text.includes(CONFIG.good[CONFIG.mark]) || (change[CONFIG.mark] === '' && CONFIG.shown.slice(1).every(x => got.text.includes(x))))
+            return ['not', `Your page accepted ${sent}. ${test.hint}`, got];
+        if (!got.text) return ['not', `Your page is empty after sending ${sent}. The user needs a message.`, got];
+        const quiet = test.words.filter(w => !got.text.toLowerCase().includes(w));
+        if (quiet.length) return ['not', `After sending ${sent}, no message on your page mentions "${quiet.join('" or "')}".`, got];
+    }
+    return ['pass', '', got];
+}
+
+const LABEL = {pass: '✓ Pass', not: '✕ Not yet', maybe: '? Cannot tell'};
+
+$('run').onclick = async () => {
+    if (location.protocol === 'file:') {
+        $('sum').innerHTML = `<strong>Open this page through your server.</strong> Go to <code>${esc(CONFIG.address)}</code>.`;
+        return;
+    }
+    $('run').disabled = true;
+    $('sum').textContent = 'Running...';
+    results = [];
+    const first = await submit({});
+    const accepted = !first.problem && first.text.includes(CONFIG.good[CONFIG.mark]);
+    for (const group of CONFIG.groups) for (const test of group.tests) results.push({group: group.name, test, result: await runTest(test, accepted, first.problem ? first : null)});
+    $('out').innerHTML = CONFIG.groups.map(g => `<h2>${esc(g.name)}</h2><p>${esc(g.about)}</p><ol>` + results.filter(r => r.group === g.name).map(({test, result: [state, note, got]}) =>
+        `<li class="t"><div class="r ${state}">${LABEL[state]}</div><div><h3>${esc(test.name)}</h3><p>${esc(test.does)}</p>${note ? `<p><strong>${esc(note)}</strong></p>` : ''}${test.kind === 'form' || state === 'pass' ? '' : `<details><summary>What your page showed<span style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"> for ${esc(test.name)}</span></summary><pre>${esc(got.text.slice(0, 700) || '(nothing)')}</pre></details>`}</div></li>`).join('') + '</ol>').join('');
+    const passed = results.filter(r => r.result[0] === 'pass').length;
+    $('sum').innerHTML = `<strong>${passed} of ${results.length} tests pass.</strong> ${passed === results.length ? 'Now try something that these tests did not think of.' : 'Start with the first one that does not pass.'}`;
+    $('copy').hidden = !CONFIG.copy;
+    $('run').disabled = false;
+    $('run').textContent = 'Run the tests again';
+    $('run').focus();
+};
+
+$('copy').onclick = async () => {
+    const text = '**Tests** (test page, ' + new Date().toLocaleString() + ')\n' + results.map(({test, result: [s, note]}) => `- [${s === 'pass' ? 'x' : ' '}] ${test.name}${note ? ': ' + note.replace(/[<>]/g, m => m === '<' ? '&lt;' : '&gt;') : ''}`).join('\n');
+    try { await navigator.clipboard.writeText(text); $('sum').textContent = 'Results copied. Paste them into your closing comment, then add your explanation.'; }
+    catch (e) { $('out').insertAdjacentHTML('afterbegin', `<h2>Copy this text</h2><pre>${esc(text)}</pre>`); $('sum').textContent = 'Copying was blocked, so the text is shown below.'; }
+};
+</script>
+</body>
+</html>
