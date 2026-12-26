@@ -1,0 +1,10 @@
+# Local settings and passwords stay on your computer
+config/db_connect.php
+config/api_config.php
+# M03 and M04 handouts put the connection file or log in app/
+app/db_connect.php
+app/config/db_connect.php
+errors.log
+*.log
+.DS_Store
+Thumbs.db
