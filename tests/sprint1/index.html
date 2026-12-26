@@ -36,26 +36,26 @@ const CONFIG = {
   "form": "expense_form.php",
   "address": "http://localhost/techflow/tests/sprint1/index.html",
   "copy": true,
-  "mark": "expense_title",
+  "mark": "title",
   "fields": [
     "employee_name",
     "department",
-    "expense_title",
-    "expense_category",
+    "title",
+    "category",
     "expense_date",
     "amount",
     "currency",
-    "business_purpose"
+    "purpose"
   ],
   "good": {
     "employee_name": "Morgan Test",
     "department": "Finance",
-    "expense_title": "Taxi to client QZ7",
-    "expense_category": "Travel",
+    "title": "Taxi to client QZ7",
+    "category": "Travel",
     "expense_date": new Date(Date.now() - 7 * 86400000).toLocaleDateString('en-CA'),
     "amount": "125.5",
     "currency": "USD",
-    "business_purpose": "Travel to a client planning meeting"
+    "purpose": "Travel to a client planning meeting"
   },
   "shown": [
     "Taxi to client QZ7",
@@ -91,7 +91,7 @@ const CONFIG = {
           "send": [
             {
               "employee_name": "",
-              "expense_category": ""
+              "category": ""
             }
           ],
           "words": [
@@ -148,7 +148,7 @@ const CONFIG = {
           "does": "Leaves the title blank.",
           "send": [
             {
-              "expense_title": ""
+              "title": ""
             }
           ],
           "words": [
@@ -162,7 +162,7 @@ const CONFIG = {
           "does": "Sends an unknown category.",
           "send": [
             {
-              "expense_category": "Yacht"
+              "category": "Yacht"
             }
           ],
           "words": [
@@ -224,7 +224,7 @@ const CONFIG = {
           "does": "Sends a purpose with only four characters.",
           "send": [
             {
-              "business_purpose": "Taxi"
+              "purpose": "Taxi"
             }
           ],
           "words": [
